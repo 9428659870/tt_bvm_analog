@@ -1,0 +1,53 @@
+* ============================================================
+* tb_analog_mux.spice -- Functional testbench for 4:1 analog_mux
+*
+* Sweeps sel[1:0] = 00 -> 01 -> 10 -> 11 with 4 distinct analog
+* inputs and verifies mux_out tracks the selected channel within
+* 1 mV into a 500 ohm + 5 pF Tiny Tapeout analog pad load.
+* ============================================================
+.lib $PDK_ROOT/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.include "analog_mux.spice"
+
+Vdd VDD 0 1.8
+Vss VSS 0 0
+
+* Four distinct analog channel levels spanning the operating range
+Vin0 in0_vref  0 1.240
+Vin1 in1_ibias 0 0.600
+Vin2 in2_dac   0 0.950
+Vin3 in3_clk2x 0 1.650
+
+* 2-bit select sweep: 00 (0..5u), 01 (5..10u), 10 (10..15u), 11 (15..20u)
+Vsel0 sel0 0 PWL(0 0  49.99u 0  50.00u 1.8  99.99u 1.8  100.00u 0  149.99u 0  150.00u 1.8  200u 1.8)
+Vsel1 sel1 0 PWL(0 0  99.99u 0  100.00u 1.8  200u 1.8)
+
+Xmux in0_vref in1_ibias in2_dac in3_clk2x sel0 sel1 mux_out VDD VSS analog_mux
+
+* Tiny Tapeout analog pad parasitic model (500 ohm series + 5 pF load)
+Rpad mux_out pad_out 500
+Cpad pad_out 0 5p
+
+.control
+tran 50n 200u
+meas tran v_ch0 find v(pad_out) at=49u
+meas tran v_ch1 find v(pad_out) at=99u
+meas tran v_ch2 find v(pad_out) at=149u
+meas tran v_ch3 find v(pad_out) at=199u
+
+let err0 = abs(v_ch0 - 1.240)
+let err1 = abs(v_ch1 - 0.600)
+let err2 = abs(v_ch2 - 0.950)
+let err3 = abs(v_ch3 - 1.650)
+
+echo "============================================================"
+echo "  analog_mux FUNCTIONAL CHECK (expected: 1.24, 0.60, 0.95, 1.65 V)"
+echo "============================================================"
+print v_ch0 v_ch1 v_ch2 v_ch3
+print err0 err1 err2 err3
+if (err0 < 1e-3) & (err1 < 1e-3) & (err2 < 1e-3) & (err3 < 1e-3)
+  echo "PASS: all 4 analog_mux channels settle within 1 mV"
+else
+  echo "FAIL: channel error exceeded 1 mV"
+end
+.endc
+.end
