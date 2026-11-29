@@ -1,0 +1,37 @@
+# Local layout constraints for bandgap (SC bandgap core + MIM array + sc_ota)
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: bandgap
+  top_cell: mim_array
+  status: library_subblock
+  root_schematic: analog/bandgap/xschem/bandgap_core.sch
+  layout_files: [mim_array.mag, ota_pair.mag, dev_n40_l4_f4.mag, dev_p80_l2_f4.mag, unit_n10_l4.mag, unit_p10_l1.mag]
+
+area:
+  origin_in_top_um: [0.00, 0.00]
+  width_um: 84.00
+  height_um: 66.00
+  max_area_um2: 5544.0
+
+pins:
+  SUM:    {dir: inout, side: W, layer: met4, pos_um: [12.50, 40.20]}
+  VBE:    {dir: in,    side: E, layer: met1, pos_um: [41.38, 36.85]}
+  DVBE:   {dir: in,    side: N, layer: met1, pos_um: [24.38, 56.95]}
+  OTAOUT: {dir: in,    side: E, layer: met1, pos_um: [41.38, 43.55]}
+  TRIM1:  {dir: in,    side: E, layer: met1, pos_um: [66.88, 36.85]}
+  TRIM2:  {dir: in,    side: W, layer: met1, pos_um: [24.38, 36.85]}
+  TRIM4:  {dir: in,    side: N, layer: met1, pos_um: [41.38, 50.25]}
+  TRIM8:  {dir: in,    side: S, layer: met1, pos_um: [32.88, 36.85]}
+  VSS:    {dir: inout, side: S, layer: met1, pos_um: [7.38, 3.35]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  common_centroid_mim: 4u VBE + 32u DVBE + 4u OTAOUT + binary trim units with full perimeter dummy cap ring
+  ota_matching: interdigitated differential pair + cascoded mirrors with dummy edge fingers
+  pnp_isolation: vertical PNP surrounded by substrate guard ring

@@ -1,0 +1,35 @@
+# Local layout constraints for analog_mux
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: analog_mux
+  top_cell: cd_tg2
+  status: active
+  root_schematic: analog/analog_mux/xschem/analog_mux.sch
+  layout_files: [cd_tg2.mag, cd_inv.mag]
+
+area:
+  origin_in_top_um: [74.00, 44.00]
+  width_um: 16.00
+  height_um: 14.00
+  max_area_um2: 224.0
+
+pins:
+  ga:     {dir: in,  side: N, layer: met1, pos_um: [2.00, 7.75]}
+  sa:     {dir: in,  side: N, layer: met1, pos_um: [3.28, 7.75]}
+  gb:     {dir: in,  side: N, layer: met1, pos_um: [5.00, 7.75]}
+  sb:     {dir: in,  side: N, layer: met1, pos_um: [5.78, 7.75]}
+  sel_in: {dir: in,  side: E, layer: met1, pos_um: [14.00, 6.72]}
+  y:      {dir: out, side: W, layer: met2, pos_um: [1.67, 4.50]}
+  VDD:    {dir: inout, side: N, layer: met1, pos_um: [14.00, 11.33]}
+  VSS:    {dir: inout, side: S, layer: met1, pos_um: [3.50, 3.22]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  symmetric_tgs: matched NMOS/PMOS transmission gates with local inverter (cd_inv)
+  output_routing: y routes cleanly to single bonded analog pin ua[0] with met2 spacing >= 0.14 um

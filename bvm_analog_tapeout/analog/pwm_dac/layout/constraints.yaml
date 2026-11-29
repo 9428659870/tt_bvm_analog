@@ -1,0 +1,30 @@
+# Local layout constraints for pwm_dac (descoped/optional in 1x2 ua[0]-only tile)
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: pwm_dac
+  top_cell: rdac_2m
+  status: descoped_optional
+  root_schematic: analog/pwm_dac/xschem/pwm_dac.sch
+  layout_files: [rdac_2m.mag]
+
+area:
+  origin_in_top_um: [0.00, 0.00]
+  width_um: 26.00
+  height_um: 26.00
+  max_area_um2: 676.0
+
+pins:
+  in:  {dir: in,  side: W, layer: met2, pos_um: [2.00, 13.00]}
+  out: {dir: out, side: E, layer: met2, pos_um: [24.00, 13.00]}
+  VSS: {dir: inout, side: S, layer: met1, pos_um: [13.00, 1.00]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  resistor_dummies: dummy poly fingers on both sides of rdac_2m tied to VSS
+  guard_ring: p-tap ring enclosing RC filter resistor and capacitor

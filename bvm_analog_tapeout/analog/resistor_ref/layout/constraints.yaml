@@ -1,0 +1,32 @@
+# Local layout constraints for resistor_ref
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: resistor_ref
+  top_cell: resistor_ref
+  status: active
+  root_schematic: analog/bandgap/xschem/resistor_ref.sch
+  layout_files: [resistor_ref.mag, rset_1p2m.mag, ref_n4_l2.mag, ref_p8_l2.mag]
+
+area:
+  origin_in_top_um: [12.00, 48.00]
+  width_um: 24.50
+  height_um: 38.00
+  max_area_um2: 931.0
+
+pins:
+  iout_n: {dir: out, side: E, layer: met2, pos_um: [20.00, 8.67]}
+  iout_p: {dir: out, side: E, layer: met2, pos_um: [12.50, 6.50]}
+  VDD:    {dir: inout, side: W, layer: met1, pos_um: [6.00, 11.90]}
+  VSS:    {dir: inout, side: S, layer: met1, pos_um: [19.25, 0.80]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  precision_resistor: rset_1p2m (xpolyres outer legs flush with xpolycontact; rpm.1 & FEOL poly width clean)
+  resistor_dummies: 2 dummy poly fingers on each outer side tied to VSS
+  guard_ring: p-tap ring around rset_1p2m and ref_n4_l2; n-well ring around ref_p8_l2

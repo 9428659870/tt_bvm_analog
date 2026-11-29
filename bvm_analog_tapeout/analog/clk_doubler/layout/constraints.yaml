@@ -1,0 +1,33 @@
+# Local layout constraints for clk_doubler
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: clk_doubler
+  top_cell: clk_doubler
+  status: active
+  root_schematic: analog/clk_doubler/xschem/clk_doubler.sch
+  layout_files: [clk_doubler.mag, cd_c40f.mag, cd_p2_l1.mag, cd_n1_l1.mag, cd_n1_l015.mag, cd_p2_l015.mag, cd_starved_inv.mag, cd_inv.mag, cd_tg2.mag, cd_p4_l015.mag, cd_n4_l015.mag, cd_nand2.mag, cd_p8_l015.mag, cd_obuf.mag]
+
+area:
+  origin_in_top_um: [10.00, 14.00]
+  width_um: 60.00
+  height_um: 25.00
+  max_area_um2: 1500.0
+
+pins:
+  clkin:   {dir: in,  side: W, layer: met3, pos_um: [0.00, 5.98]}
+  vbias_n: {dir: in,  side: W, layer: met3, pos_um: [0.00, 7.00]}
+  en:      {dir: in,  side: E, layer: met3, pos_um: [53.79, 4.00]}
+  clkout:  {dir: out, side: E, layer: met2, pos_um: [58.25, 10.98]}
+  VDD:     {dir: inout, side: N, layer: met1, pos_um: [15.00, 11.33]}
+  VSS:     {dir: inout, side: S, layer: met1, pos_um: [15.00, 3.22]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  switching_isolation: keep clk_doubler in SW quadrant with >= 5 um separation from resistor_ref and analog_mux
+  delay_matching: starved inverter delay cells matched with symmetric routing and local P-taps

@@ -3,35 +3,35 @@ tech sky130A
 magscale 1 2
 timestamp 1794913713
 << pwell >>
-rect -201 -1020 201 1020
+rect -256 -1020 256 1020
 << psubdiff >>
-rect -165 950 -69 984
-rect 69 950 165 984
-rect -165 888 -131 950
-rect 131 888 165 950
-rect -165 -950 -131 -888
-rect 131 -950 165 -888
-rect -165 -984 -69 -950
-rect 69 -984 165 -950
+rect -220 950 -69 984
+rect 69 950 220 984
+rect -220 888 -186 950
+rect 186 888 220 950
+rect -220 -950 -186 -888
+rect 186 -950 220 -888
+rect -220 -984 -69 -950
+rect 69 -984 220 -950
 << psubdiffcont >>
 rect -69 950 69 984
-rect -165 -888 -131 888
-rect 131 -888 165 888
+rect -220 -888 -186 888
+rect 186 -888 220 888
 rect -69 -984 69 -950
 << xpolycontact >>
-rect -35 422 35 854
-rect -35 -854 35 -422
+rect -90 422 90 854
+rect -90 -854 90 -422
 << ppolyres >>
-rect -35 -422 35 422
+rect -90 -422 90 422
 << locali >>
-rect -165 950 -69 984
-rect 69 950 165 984
-rect -165 888 -131 950
-rect 131 888 165 950
-rect -165 -950 -131 -888
-rect 131 -950 165 -888
-rect -165 -984 -69 -950
-rect 69 -984 165 -950
+rect -220 950 -69 984
+rect 69 950 220 984
+rect -220 888 -186 950
+rect 186 888 220 950
+rect -220 -950 -186 -888
+rect 186 -950 220 -888
+rect -220 -984 -69 -950
+rect 69 -984 220 -950
 << viali >>
 rect -19 439 19 836
 rect -19 -836 19 -439
@@ -52,5 +52,5 @@ port 2 nsew
 rlabel xpolycontact 0 -819 0 -819 0 R2
 port 3 nsew
 << properties >>
-string FIXED_BBOX -148 -967 148 967
+string FIXED_BBOX -203 -967 203 967
 << end >>

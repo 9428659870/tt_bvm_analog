@@ -1,0 +1,38 @@
+# Local layout constraints for bias_gen
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: bias_gen
+  top_cell: bias_gen
+  status: active
+  root_schematic: analog/bias_gen/xschem/bias_gen.sch
+  layout_files: [bias_gen.mag, bg_n4_l2.mag, bg_sw1.mag, bg_sw2.mag, bg_sw2_w.mag, bg_sw4.mag, bg_sw4_w.mag, bg_sw8.mag, bg_sw8_w.mag, bg_sw16.mag, bg_sw16_w.mag]
+
+area:
+  origin_in_top_um: [55.00, 62.00]
+  width_um: 98.00
+  height_um: 24.50
+  max_area_um2: 2401.0
+
+pins:
+  nbias_in: {dir: in,  side: W, layer: met1, pos_um: [2.02, 7.28]}
+  b0:       {dir: in,  side: N, layer: met2, pos_um: [6.00, 23.75]}
+  b1:       {dir: in,  side: N, layer: met2, pos_um: [11.00, 23.75]}
+  b2:       {dir: in,  side: N, layer: met2, pos_um: [17.00, 23.75]}
+  b3:       {dir: in,  side: N, layer: met2, pos_um: [25.00, 23.75]}
+  b4:       {dir: in,  side: N, layer: met2, pos_um: [36.00, 23.75]}
+  en:       {dir: in,  side: N, layer: met2, pos_um: [50.00, 23.75]}
+  iout:     {dir: out, side: E, layer: met2, pos_um: [55.50, 19.25]}
+  VDD:      {dir: inout, side: W, layer: met2, pos_um: [2.25, 23.25]}
+  VSS:      {dir: inout, side: W, layer: met2, pos_um: [1.30, 5.00]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  pin_pitch_alignment: North trim pins b0..b4 and en align 1:1 with dig_top south pins at x = 61, 66, 72, 80, 91, 105 um
+  current_mirror_matching: binary-weighted unit NMOS array with dummy edge fingers tied to VSS
+  guard_ring: p-tap substrate guard ring around full mirror array

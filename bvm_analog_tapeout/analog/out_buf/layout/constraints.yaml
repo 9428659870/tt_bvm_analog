@@ -1,0 +1,34 @@
+# Local layout constraints for out_buf
+inherits: ../../tt_analog_top/floorplan.yaml
+
+block:
+  name: out_buf
+  top_cell: out_buf
+  status: active
+  root_schematic: analog/out_buf/xschem/out_buf.sch
+  layout_files: [out_buf.mag, ob_n4_l1.mag, ob_n16_l1_f4.mag, ob_xm8.mag, ob_p4_l1.mag, ob_p20_l0p5_f4.mag, ob_xm7.mag, rz_4k.mag, cc_1p.mag]
+
+area:
+  origin_in_top_um: [98.00, 10.00]
+  width_um: 54.00
+  height_um: 24.00
+  max_area_um2: 1296.0
+
+pins:
+  vin:     {dir: in,  side: W, layer: met2, pos_um: [3.25, 5.34]}
+  vbias_n: {dir: in,  side: W, layer: met2, pos_um: [3.25, 10.98]}
+  vout:    {dir: out, side: E, layer: met3, pos_um: [52.50, 12.53]}
+  VDD:     {dir: inout, side: N, layer: met1, pos_um: [10.00, 21.05]}
+  VSS:     {dir: inout, side: S, layer: met1, pos_um: [5.00, 3.50]}
+
+power_grid:
+  inherit_from_top: true
+  local_vdd_pin: VDD
+  local_vss_pin: VSS
+  tap_spacing_um: 15.0
+
+local_rules:
+  diff_pair_matching: common-centroid / interdigitated input pair with dummy fingers
+  miller_compensation: cc_1p MIM cap keeps >= 1.34 um clearance to unrelated met3 (capm.11)
+  nulling_resistor: rz_4k ppolyres widened to satisfy rpm.1 with surrounding guard ring
+  pad_drive: vout exits on East side directly toward ua[0] at x = 152.26 um
