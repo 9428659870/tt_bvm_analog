@@ -1,12 +1,12 @@
-# cocotb analog & mixed-signal regression for bvm_analog_tapeout
+# cocotb analog & mixed-signal sign-off regression for bvm_analog_tapeout
 #
-#   make                         run 9 nominal mixed-signal cocotb tests (< 1 s)
-#   make extremes                run 9 extreme/stress mixed-signal cocotb tests (< 1 s)
-#   make TEST=test_analog_spice  run 8 nominal SKY130 transistor-level ngspice tests
-#   make pvt-extremes            run 10 SKY130 extreme PVT corner tests (ss/-40C/1.62V, ff/125C/1.98V)
-#   make all-analog              run nominal mixed-signal + nominal SPICE
-#   make all-extremes            run extreme mixed-signal + extreme PVT SPICE
-#   make WAVES=1                 also write a .vcd waveform
+#   make                   run 9 nominal mixed-signal cocotb tests (< 1 s)
+#   make extremes          run 9 extreme/stress mixed-signal tests (< 2 s)
+#   make signoff-coord     run 8 extreme dig_top <-> analog coordination tests (< 2 s)
+#   make pvt-extremes      run 10 SKY130 ss/ff extreme PVT SPICE tests
+#   make signoff-5corner   run 10 SKY130 sf/fs skewed-corner SPICE tests + report
+#   make signoff-all       run full mentor tapeout sign-off (coord + 5-corner)
+#   make WAVES=1           also write a .vcd waveform
 
 WS   := $(abspath $(CURDIR)/../..)
 VENV ?= $(HOME)/eda-venv
@@ -28,7 +28,7 @@ COCOTB_TEST_MODULES = $(TEST)
 
 include $(WS)/setup/digital/cocotb/common.mk
 
-.PHONY: all-analog extremes pvt-extremes all-extremes
+.PHONY: all-analog extremes pvt-extremes all-extremes signoff-coord signoff-5corner signoff-all
 all-analog:
 	$(MAKE) TEST=test_analog_cocotb
 	$(MAKE) TEST=test_analog_spice
@@ -42,3 +42,13 @@ pvt-extremes:
 all-extremes:
 	$(MAKE) TEST=test_analog_extremes
 	$(MAKE) TEST=test_analog_pvt_extremes
+
+signoff-coord:
+	$(MAKE) TEST=test_tapeout_signoff_coord
+
+signoff-5corner:
+	$(MAKE) TEST=test_tapeout_5corner_spice
+
+signoff-all:
+	$(MAKE) TEST=test_tapeout_signoff_coord
+	$(MAKE) TEST=test_tapeout_5corner_spice

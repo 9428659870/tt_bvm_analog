@@ -90,7 +90,7 @@ for cell, (ox, oy) in ANALOG_LAYOUT.items():
     T.append(f"load {TOP}\nbox {bx} {by} {bx} {by}\ngetcell {cell} child 0 0")
 
 # ---- PDK Analog Mux (real cd_tg2 transmission gates + cd_inv inverter)
-for mx, my, mcell in [(76.00, 44.00, "cd_tg2"), (82.00, 44.00, "cd_tg2"), (88.00, 44.00, "cd_inv")]:
+for mx, my, mcell in [(62.00, 44.00, "cd_tg2"), (70.00, 44.00, "cd_tg2"), (78.00, 44.00, "cd_tg2"), (86.00, 44.00, "cd_inv"), (91.00, 44.00, "cd_inv")]:
     bx, by = int(round(mx * 100)), int(round(my * 100))
     T.append(f"load {TOP}\nbox {bx} {by} {bx} {by}\ngetcell {mcell} child 0 0")
 
@@ -145,28 +145,61 @@ route([(24.50, 54.50), (42.00, 54.50), (42.00, 38.20), (94.50, 38.20), (94.50, 1
 
 # ---- 4. Single Analog Output Pin ua[0] (152.26, 0.50 um, met4) <- out_buf.vout (150.50, 22.52 um, met3)
 # (ua[1..7] remain 100% open with > 5 um clearance!)
-# Wire analog_mux using EXACT cd_tg2 (76,44) & cd_inv (88,44) pin coordinates:
-#   cd_tg2 #1 @ (76,44): ga=(76.00,51.75) m1, sa=(77.28,51.75) m1, gb=(79.00,51.75) m1, sb=(79.78,51.75) m1, y=(75.67,48.50) m2, VSS=(77.50,47.22) m1
-#   cd_inv    @ (88,44): a=(88.00,50.72) m1, y=(87.67,51.25) m2, VDD=(88.00,55.33) m1, VSS=(88.00,47.22) m1
-# - Select bit bg_trim[0] from dig_top South (126.00, 115.76) -> cd_inv.a (88.00, 50.72) & cd_tg2.ga (76.00, 51.75)
+# Wire FULL 4:1 analog_mux (3 x cd_tg2 @ x=62,70,78 + 2 x cd_inv @ x=86,91, y=44):
+#   sel0 = bg_trim[0] (126.00, 115.76) -> inv0.a (86.00, 50.72), tg_a.ga (62.00, 51.75), tg_b.ga (70.00, 51.75)
+#   sel1 = bg_trim[1] (129.50, 115.76) -> inv1.a (91.00, 50.72), tg_out.ga (78.00, 51.75)
+#   in0 = out_buf.vout -> tg_a.sa (63.28, 51.75) | in1 = bias_gen.iout -> tg_a.sb (65.78, 51.75)
+#   in2 = resistor_ref -> tg_b.sa (71.28, 51.75) | in3 = clk_doubler.clkout -> tg_b.sb (73.78, 51.75)
+#   Stage 2: tg_a.y -> tg_out.sa, tg_b.y -> tg_out.sb, tg_out.y -> ua[0] (152.26, 0.50)
+
+# - Select bit 0 (bg_trim[0] @ 126.00) -> inv0.a, tg_b.ga, tg_a.ga
 route([(126.00, 115.66), (126.00, 114.60)], "metal2", "metal2", h_lay="metal3", v_lay="metal2", w=0.28)
 route([(126.00, 114.60), (126.00, 96.00)], "metal2", "metal2", h_lay="metal3", v_lay="metal2", w=0.44)
-route([(126.00, 96.00), (89.40, 96.00), (89.40, 50.72)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
-route([(89.40, 50.72), (88.00, 50.72)], "metal1", "metal1", h_lay="metal1", v_lay="metal1", w=0.44)
-route([(89.40, 57.50), (76.00, 57.50), (76.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
-# - Inverted select cd_inv.y (87.67, 51.25, m2) -> cd_tg2.gb (79.00, 51.75, m1)
-route([(87.67, 51.25), (87.67, 53.50), (79.00, 53.50), (79.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
-# - Input 0: out_buf.vout (150.50, 22.52, m3) -> cd_tg2.sa (77.28, 51.75, m1)
-route([(150.50, 22.52), (150.50, 37.00), (77.28, 37.00), (77.28, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
-# - Input 1: bias_gen.iout (110.50, 81.25, m2) -> cd_tg2.sb (79.78, 51.75, m1)
-route([(110.50, 81.25), (110.50, 59.00)], "metal2", "metal3", h_lay="metal3", v_lay="metal4", w=0.44)
-route([(110.50, 59.00), (79.78, 59.00), (79.78, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
-# - Mux output cd_tg2.y (75.67, 48.50, m2) -> single analog pin ua[0] (152.26, 0.50, m4)
-route([(75.67, 48.50), (75.67, 35.80), (152.26, 35.80), (152.26, 0.50)], "metal2", "metal4", h_lay="metal3", v_lay="metal4", w=0.44)
-# - Power & Ground to analog_mux (cd_inv.VDD -> VDPWR, cd_tg2/cd_inv VSS -> VGND)
-route([(88.00, 55.33), (88.00, 59.90)], "metal1", "metal3", h_lay="metal1", v_lay="metal1", w=0.44)
-route([(88.00, 59.90), (18.00, 59.90)], "metal3", "metal3", h_lay="metal3", v_lay="metal3", w=0.44)
-route([(77.50, 47.22), (88.00, 47.22), (88.00, 48.80)], "metal1", "metal3", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(126.00, 96.00), (87.40, 96.00), (87.40, 50.72)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(87.40, 50.72), (86.00, 50.72)], "metal1", "metal1", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(87.40, 57.40), (62.00, 57.40), (62.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(70.00, 57.40), (70.00, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Inverted select 0 (inv0.y @ 85.67, 51.25) -> tg_b.gb, tg_a.gb
+route([(85.67, 51.25), (85.67, 54.80), (65.00, 54.80), (65.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(73.00, 54.80), (73.00, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Select bit 1 (bg_trim[1] @ 129.50) -> inv1.a, tg_out.ga
+route([(129.50, 115.66), (129.50, 114.60)], "metal2", "metal2", h_lay="metal3", v_lay="metal2", w=0.28)
+route([(129.50, 114.60), (129.50, 97.20)], "metal2", "metal2", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(129.50, 97.20), (92.40, 97.20), (92.40, 50.72)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(92.40, 50.72), (91.00, 50.72)], "metal1", "metal1", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(92.40, 56.20), (78.00, 56.20), (78.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Inverted select 1 (inv1.y @ 90.67, 51.25) -> tg_out.gb
+route([(90.67, 51.25), (90.67, 53.60), (81.00, 53.60), (81.00, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Input 0: out_buf.vout (150.50, 22.52, m3) -> tg_a.sa (63.28, 51.75, m1)
+route([(150.50, 22.52), (150.50, 37.00), (63.28, 37.00), (63.28, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Input 1: bias_gen.iout (110.50, 81.25, m2) -> tg_a.sb (65.78, 51.75, m1)
+route([(110.50, 81.25), (110.50, 58.60)], "metal2", "metal3", h_lay="metal3", v_lay="metal4", w=0.44)
+route([(110.50, 58.60), (65.78, 58.60), (65.78, 51.75)], "metal3", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Input 2: resistor_ref VREF tap (42.00, 42.80, m2) -> tg_b.sa (71.28, 51.75, m1)
+route([(42.00, 42.80), (71.28, 42.80), (71.28, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Input 3: clk_doubler.clkout (68.25, 24.98, m2) -> tg_b.sb (73.78, 51.75, m1)
+route([(68.25, 24.98), (68.25, 41.60), (73.78, 41.60), (73.78, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - Stage 1 -> Stage 2 (tg_a.y -> tg_out.sa, tg_b.y -> tg_out.sb)
+route([(61.67, 48.50), (61.67, 45.20), (79.28, 45.20), (79.28, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+route([(69.67, 48.50), (69.67, 44.00), (81.78, 44.00), (81.78, 51.75)], "metal2", "metal1", h_lay="metal3", v_lay="metal2", w=0.44)
+
+# - 4:1 Mux output tg_out.y (77.67, 48.50, m2) -> single analog pin ua[0] (152.26, 0.50, m4)
+route([(77.67, 48.50), (77.67, 35.80), (152.26, 35.80), (152.26, 0.50)], "metal2", "metal4", h_lay="metal3", v_lay="metal4", w=0.44)
+
+# - Power & Ground to all 5 analog_mux cells (inv0/inv1 VDD -> VDPWR, all 5 VSS -> VGND)
+route([(86.00, 55.33), (86.00, 59.90)], "metal1", "metal3", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(91.00, 55.33), (91.00, 59.90)], "metal1", "metal3", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(91.00, 59.90), (18.00, 59.90)], "metal3", "metal3", h_lay="metal3", v_lay="metal3", w=0.44)
+route([(63.50, 47.22), (91.00, 47.22)], "metal1", "metal1", h_lay="metal1", v_lay="metal1", w=0.44)
+route([(88.50, 47.22), (88.50, 48.80)], "metal1", "metal3", h_lay="metal1", v_lay="metal1", w=0.44)
 
 # Tie all 6 substrate P-tap cells cleanly to VGND (no floating taps!)
 route([(78.00, 20.00), (90.00, 20.00)], "metal1", "metal1", h_lay="metal1", v_lay="metal1", w=0.44)
