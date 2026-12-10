@@ -38,7 +38,7 @@ Xu_dev B D G S D S D ob_n16_l1_f4
 .ends ob_xm8
 
 .subckt rz_4k B R1 R2
-XR0 R1 R2 B sky130_fd_pr__res_high_po_0p35 l=4.38 mult=1
+XR0 R1 R2 B sky130_fd_pr__res_high_po l=4.38 mult=1
 .ends rz_4k
 
 .subckt cc_1p C2 C1

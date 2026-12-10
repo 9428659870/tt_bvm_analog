@@ -5,7 +5,7 @@ X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=22.17 w=22.17
 .ends
 
 .subckt rz_4k B R1 R2
-X0 R1 R2 B sky130_fd_pr__res_high_po_0p35 l=4.38
+X0 R1 R2 B sky130_fd_pr__res_high_po l=4.38
 .ends
 
 .subckt ob_n4_l1 B D S G

@@ -1,0 +1,89 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 0
+use cd_n4_l015 u_n0
+timestamp 0
+transform 1 0 0 0 1 800
+box -211 190 211 1410
+use cd_n4_l015 u_n1
+timestamp 0
+transform 1 0 900 0 1 800
+box 689 190 1111 1410
+use cd_p8_l015 u_p0
+timestamp 0
+transform 1 0 0 0 1 2700
+box -211 1681 211 3719
+use cd_p8_l015 u_p1
+timestamp 0
+transform 1 0 900 0 1 2700
+box 689 1681 1111 3719
+<< viali >>
+rect -60 226 60 260
+rect 840 226 960 260
+rect -60 3649 60 3683
+rect 840 3649 960 3683
+<< metal1 >>
+rect -46 322 46 368
+rect 854 322 946 368
+rect -46 3541 46 3587
+rect 854 3541 946 3587
+rect -74 212 974 274
+rect -74 3635 974 3697
+rect -180 750 -67 850
+rect -180 750 -110 2750
+rect -180 2650 -67 2750
+rect -190 1510 -100 1600
+rect 720 750 833 850
+rect 720 750 790 2750
+rect 720 2650 833 2750
+rect 710 1510 800 1600
+rect 67 750 220 850
+rect 140 750 220 2750
+rect 67 2650 220 2750
+rect 967 750 1120 850
+rect 1040 750 1120 2750
+rect 967 2650 1120 2750
+rect -45 1232 45 1322
+rect 855 1232 945 1322
+rect -45 1769 45 1859
+rect 855 1769 945 1859
+<< via1 >>
+rect -175 1525 -115 1585
+rect 725 1525 785 1585
+rect -30 1247 30 1307
+rect 870 1247 930 1307
+rect -30 1784 30 1844
+rect 870 1784 930 1844
+<< metal2 >>
+rect -190 1510 800 1600
+rect -45 1232 410 1322
+rect 510 1232 945 1322
+rect 320 1769 945 1859
+rect -45 1769 240 1859
+rect 150 1769 240 2060
+<< via2 >>
+rect 335 1247 395 1307
+rect 335 1784 395 1844
+rect 525 1247 585 1307
+rect 165 1985 225 2045
+<< metal3 >>
+rect 320 1232 410 1859
+rect 510 1232 600 2060
+rect 150 1970 600 2060
+<< labels >>
+rlabel metal1 180 2250 180 2250 0 sa
+port 1 nsew
+rlabel metal1 1080 2250 1080 2250 0 sb
+port 2 nsew
+rlabel metal2 150 1555 150 1555 0 y
+port 3 nsew
+rlabel metal3 365 1555 365 1555 0 sel
+port 4 nsew
+rlabel metal3 555 1650 555 1650 0 sel_n
+port 5 nsew
+rlabel metal1 450 243 450 243 0 VSS
+port 6 nsew
+rlabel metal1 450 3666 450 3666 0 VDD
+port 7 nsew
+<< end >>
